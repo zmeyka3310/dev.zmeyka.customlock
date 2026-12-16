@@ -20,11 +20,7 @@ PIN keypad once per unlock and exposes a few keyguard visibility options.
   CANCEL/DELETE button on the PIN screen.
 - **Hide lock-screen shortcuts**: hides the up-arrow and camera shortcuts on
   the lock screen.
-- **Hide from app launcher**: disables the launcher alias. The settings screen
-  remains reachable from the LSPosed module list because it also advertises
-  `CATEGORY_INFO`; the launcher only sees the disabled `CATEGORY_LAUNCHER`
-  alias. If needed, the settings screen can also be started explicitly with
-  `adb shell am start -n dev.zmeyka.customlock/.SettingsActivity`.
+- **Hide from app launcher**: disables the launcher alias.
 
 The PIN itself is unchanged. Every cell is still a `NumPadKey`, so clicking a
 cell appends the digit shown on it.
@@ -37,8 +33,7 @@ Requires JDK 17, Android SDK platform 35, and build-tools 35.0.0.
 ./gradlew assembleDebug
 ```
 
-The build resolves the legacy Xposed API 82 from the Aliyun Maven mirror;
-the original `api.xposed.info` repository no longer serves it.
+(The build resolves the legacy Xposed API 82 from the Aliyun Maven mirror)
 
 ## Install
 
@@ -46,11 +41,8 @@ the original `api.xposed.info` repository no longer serves it.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The package is `dev.zmeyka.customlock` (this replaced the earlier
-`dev.zmeyka.pinscrambler` module). Enable **CustomLock** in the Xposed manager,
-select `com.android.systemui` as its scope, and restart SystemUI or reboot.
-If the older module is still installed, disable or uninstall it so both do
-not hook SystemUI at the same time.
+The package is `dev.zmeyka.customlock`. Enable **CustomLock** in the Xposed manager,
+select `com.android.systemui` as its scope, and reboot.
 
 ## Settings
 
@@ -69,7 +61,7 @@ lock-screen refresh.
 ## Scope and limitations
 
 - Only the MFV keyguard layout used on RedMagic OS 11 at build time is
-  targeted; the AOSP fallback layout is left alone.
+  targeted.
 - The two added cells are not part of the stock appear/disappear animation
   grouping.
 - Hiding the PIN extras and lock-screen shortcuts uses simple view-visibility
