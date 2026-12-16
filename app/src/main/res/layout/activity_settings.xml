@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CustomLock"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Options apply to the lock-screen PIN keypad and shortcuts. Changes take effect on the next unlock."
+            android:textSize="14sp" />
+
+        <CheckBox
+            android:id="@+id/replace_blanks_with_repeats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Replace blank cells with repeated digits" />
+
+        <CheckBox
+            android:id="@+id/hide_pin_extras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Hide EMERGENCY, fingerprint, and CANCEL on the PIN screen" />
+
+        <CheckBox
+            android:id="@+id/hide_lock_shortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Hide arrow-up and camera shortcuts on the lock screen" />
+
+    </LinearLayout>
+
+</ScrollView>
