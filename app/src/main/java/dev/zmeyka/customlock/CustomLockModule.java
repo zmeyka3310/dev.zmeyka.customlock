@@ -13,6 +13,7 @@ import android.widget.TextView;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -43,6 +44,10 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
     private static final String BOTTOM_BUTTON_VIEW =
             "com.zte.mifavor.keyguard.KeyguardBottomButtonView";
     private static final String NUM_PAD_KEY = "com.android.keyguard.NumPadKey";
+    private static final String MFV_KEYGUARD_FEATURE =
+            "com.zte.feature.keyguard.MfvKeyguardFeature";
+    private static final String FINGERPRINT_FEATURE =
+            "com.zte.feature.fingerprintlcd.FingerprintUnderLcdFeature";
 
     private static final int ROWS = 4;
     private static final int COLUMNS = 3;
@@ -52,6 +57,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
     private static final String[] PIN_EXTRA_IDS = {
             "emergency_call_button",
             "keyguard_bouncer_cancel",
+            "delete_button",
             "fingerprint_icon"
     };
     private static final String[] LOCK_SHORTCUT_IDS = {
@@ -61,6 +67,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
 
     private static final WeakHashMap<View, GridState> GRIDS = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> HIDDEN_PIN_EXTRAS = new WeakHashMap<>();
+    private static WeakReference<ViewGroup> currentPinView = new WeakReference<>(null);
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
@@ -70,6 +77,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
 
         hookPinView(lpparam.classLoader);
         hookBottomButtons(lpparam.classLoader);
+        hookPinExtraControllers(lpparam.classLoader);
     }
 
     private static void hookPinView(ClassLoader classLoader) {
@@ -134,6 +142,54 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
         }
     }
 
+    private static void hookPinExtraControllers(ClassLoader classLoader) {
+        XC_MethodHook cancelHook = new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                rehideCurrentPinExtras();
+            }
+        };
+        hookNoArgMethod(classLoader, MFV_KEYGUARD_FEATURE, "setDeletBtnVisible", cancelHook);
+        hookNoArgMethod(classLoader, MFV_KEYGUARD_FEATURE, "resetCancelButton", cancelHook);
+
+        try {
+            XposedHelpers.findAndHookMethod(
+                    FINGERPRINT_FEATURE,
+                    classLoader,
+                    "setFingerprintIconVisibility",
+                    int.class,
+                    new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            rehideCurrentPinExtras();
+                        }
+                    });
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": failed to hook fingerprint icon: " + t);
+        }
+    }
+
+    private static void hookNoArgMethod(ClassLoader classLoader, String className,
+            String methodName, XC_MethodHook callback) {
+        try {
+            XposedHelpers.findAndHookMethod(className, classLoader, methodName, callback);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": failed to hook " + methodName + ": " + t);
+        }
+    }
+
+    private static void rehideCurrentPinExtras() {
+        ViewGroup pinView = currentPinView.get();
+        if (pinView == null || pinView.getParent() == null) {
+            return;
+        }
+        Options options = Options.get(pinView.getContext());
+        if (!options.hidePinExtras) {
+            return;
+        }
+        applyPinExtras(pinView, true);
+    }
+
     private static void hideLockShortcuts(View bottomView) {
         Options options = Options.get(bottomView.getContext());
         if (!options.hideLockShortcuts) {
@@ -155,6 +211,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
     private static void scramble(ViewGroup pinView) {
         try {
             Options options = Options.get(pinView.getContext());
+            currentPinView = new WeakReference<>(pinView);
             applyPinExtras(pinView, options.hidePinExtras);
 
             GridState state = GRIDS.get(pinView);
@@ -189,16 +246,24 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
                 continue;
             }
             if (hide) {
-                if (!HIDDEN_PIN_EXTRAS.containsKey(view)) {
-                    HIDDEN_PIN_EXTRAS.put(view, view.getVisibility());
-                }
-                view.setVisibility(View.GONE);
+                hideView(view);
             } else {
-                Integer original = HIDDEN_PIN_EXTRAS.remove(view);
-                if (original != null) {
-                    view.setVisibility(original);
-                }
+                restoreView(view);
             }
+        }
+    }
+
+    private static void hideView(View view) {
+        if (!HIDDEN_PIN_EXTRAS.containsKey(view)) {
+            HIDDEN_PIN_EXTRAS.put(view, view.getVisibility());
+        }
+        view.setVisibility(View.GONE);
+    }
+
+    private static void restoreView(View view) {
+        Integer original = HIDDEN_PIN_EXTRAS.remove(view);
+        if (original != null) {
+            view.setVisibility(original);
         }
     }
 

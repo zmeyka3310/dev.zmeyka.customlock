@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Hide EMERGENCY, fingerprint, and CANCEL on the PIN screen" />
+            android:text="Hide EMERGENCY, fingerprint, and CANCEL/DELETE on the PIN screen" />
 
         <CheckBox
             android:id="@+id/hide_lock_shortcuts"

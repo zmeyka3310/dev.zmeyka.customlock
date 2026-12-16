@@ -12,8 +12,8 @@ PIN keypad once per unlock and exposes a few keyguard visibility options.
 - **Replace blank cells with repeated digits**: when enabled, all twelve cells
   show digits and two random digits are repeated. When disabled, two randomly
   positioned cells are left empty.
-- **Hide PIN extras**: hides EMERGENCY, the fingerprint icon, and CANCEL on the
-  PIN screen.
+- **Hide PIN extras**: hides EMERGENCY, the fingerprint icon, and the
+  CANCEL/DELETE button on the PIN screen.
 - **Hide lock-screen shortcuts**: hides the up-arrow and camera shortcuts on
   the lock screen.
 
@@ -48,7 +48,7 @@ not hook SystemUI at the same time.
 Open the **CustomLock** app and toggle:
 
 - Replace blank cells with repeated digits
-- Hide EMERGENCY, fingerprint, and CANCEL on the PIN screen
+- Hide EMERGENCY, fingerprint, and CANCEL/DELETE on the PIN screen
 - Hide arrow-up and camera shortcuts on the lock screen
 
 Options are stored in device-protected storage and read by the SystemUI hook
@@ -62,5 +62,8 @@ lock-screen refresh.
 - The two added cells are not part of the stock appear/disappear animation
   grouping.
 - Hiding the PIN extras and lock-screen shortcuts uses simple view-visibility
-  overrides on the relevant update hooks. If a future ROM update adds another
-  path that re-shows those views, that path will need a matching hook.
+  overrides. The fingerprint icon is re-hidden after
+  `FingerprintUnderLcdFeature.setFingerprintIconVisibility`, and the
+  CANCEL/DELETE button after the MFV delete/cancel visibility updates. If a
+  future ROM update adds another path that re-shows those views, that path
+  will need a matching hook.
