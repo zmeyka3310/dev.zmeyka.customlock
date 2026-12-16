@@ -228,7 +228,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
                 XposedBridge.log(TAG + ": 3x4 grid ready");
             }
 
-            applyGrid(pinView, state, options.replaceBlanksWithRepeats);
+            applyGrid(pinView, state, options);
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": scramble failed: " + t);
         }
@@ -447,9 +447,14 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
         }
     }
 
-    private static void applyGrid(ViewGroup pinView, GridState state, boolean repeats) {
+    private static void applyGrid(ViewGroup pinView, GridState state, Options options) {
         int[] values = new int[CELL_COUNT];
         Arrays.fill(values, -1);
+
+        boolean repeats = options.replaceBlanksWithRepeats;
+        boolean fixedHoles = false;
+        int fixedFirst = -1;
+        int fixedSecond = -1;
 
         if (repeats) {
             Random random = new Random();
@@ -470,18 +475,45 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
                 values[i] = digits.get(i);
             }
         } else {
-            List<Integer> order = new ArrayList<>(CELL_COUNT);
-            for (int i = 0; i < CELL_COUNT; i++) {
-                order.add(i);
-            }
-            Collections.shuffle(order);
-            List<Integer> digits = new ArrayList<>(DIGIT_COUNT);
-            for (int d = 0; d < DIGIT_COUNT; d++) {
-                digits.add(d);
-            }
-            Collections.shuffle(digits);
-            for (int i = 0; i < DIGIT_COUNT; i++) {
-                values[order.get(i)] = digits.get(i);
+            int first = options.blankCell1;
+            int second = options.blankCell2;
+            boolean validFixed = options.forceSpecificBlanks
+                    && first >= 0 && first < CELL_COUNT
+                    && second >= 0 && second < CELL_COUNT
+                    && first != second;
+            if (validFixed) {
+                fixedHoles = true;
+                fixedFirst = first;
+                fixedSecond = second;
+                List<Integer> positions = new ArrayList<>(DIGIT_COUNT);
+                for (int i = 0; i < CELL_COUNT; i++) {
+                    if (i != first && i != second) {
+                        positions.add(i);
+                    }
+                }
+                Collections.shuffle(positions);
+                List<Integer> digits = new ArrayList<>(DIGIT_COUNT);
+                for (int d = 0; d < DIGIT_COUNT; d++) {
+                    digits.add(d);
+                }
+                Collections.shuffle(digits);
+                for (int i = 0; i < DIGIT_COUNT; i++) {
+                    values[positions.get(i)] = digits.get(i);
+                }
+            } else {
+                List<Integer> order = new ArrayList<>(CELL_COUNT);
+                for (int i = 0; i < CELL_COUNT; i++) {
+                    order.add(i);
+                }
+                Collections.shuffle(order);
+                List<Integer> digits = new ArrayList<>(DIGIT_COUNT);
+                for (int d = 0; d < DIGIT_COUNT; d++) {
+                    digits.add(d);
+                }
+                Collections.shuffle(digits);
+                for (int i = 0; i < DIGIT_COUNT; i++) {
+                    values[order.get(i)] = digits.get(i);
+                }
             }
         }
 
@@ -525,8 +557,15 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
         }
 
         pinView.requestLayout();
-        XposedBridge.log(TAG + ": " + (repeats ? "repeats" : "holes")
-                + " " + Arrays.toString(values));
+        String mode;
+        if (repeats) {
+            mode = "repeats";
+        } else if (fixedHoles) {
+            mode = "fixed holes " + fixedFirst + "," + fixedSecond;
+        } else {
+            mode = "holes";
+        }
+        XposedBridge.log(TAG + ": " + mode + " " + Arrays.toString(values));
     }
 
     private static void setDigit(View cell, GridState state, int digit) {

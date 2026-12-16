@@ -13,9 +13,21 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.INFO" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name=".LauncherAlias"
+            android:exported="true"
+            android:label="CustomLock"
+            android:targetActivity=".SettingsActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <provider
             android:name=".ConfigProvider"
@@ -28,7 +40,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="CustomLock reshuffles the RedMagic OS 11 PIN keypad and optionally hides PIN-screen and lock-screen controls." />
+            android:value="CustomLock reshuffles the RedMagic OS 11 PIN keypad, hides PIN-screen and lock-screen controls, and can hide its own launcher entry." />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />

@@ -32,10 +32,32 @@
             android:text="Replace blank cells with repeated digits" />
 
         <CheckBox
-            android:id="@+id/hide_pin_extras"
+            android:id="@+id/force_specific_blanks"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:text="Force blank cells at two fixed positions" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Blank cells: tap two cells below (top-left is 1). A new tap replaces the older choice. Used only when repeated digits are off."
+            android:textSize="14sp" />
+
+        <GridLayout
+            android:id="@+id/blank_cell_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:columnCount="3"
+            android:orientation="horizontal" />
+
+        <CheckBox
+            android:id="@+id/hide_pin_extras"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="Hide EMERGENCY, fingerprint, and CANCEL/DELETE on the PIN screen" />
 
         <CheckBox
@@ -44,6 +66,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Hide arrow-up and camera shortcuts on the lock screen" />
+
+        <CheckBox
+            android:id="@+id/hide_from_launcher"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Hide from app launcher (reopen from the LSPosed module list)" />
 
     </LinearLayout>
 

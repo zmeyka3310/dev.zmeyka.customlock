@@ -27,7 +27,10 @@ public final class ConfigProvider extends ContentProvider {
         cursor.addRow(new Object[] {
                 prefs.getBoolean(ConfigStore.KEY_REPLACE_BLANKS_WITH_REPEATS, false) ? 1 : 0,
                 prefs.getBoolean(ConfigStore.KEY_HIDE_PIN_EXTRAS, false) ? 1 : 0,
-                prefs.getBoolean(ConfigStore.KEY_HIDE_LOCK_SHORTCUTS, false) ? 1 : 0
+                prefs.getBoolean(ConfigStore.KEY_HIDE_LOCK_SHORTCUTS, false) ? 1 : 0,
+                prefs.getBoolean(ConfigStore.KEY_FORCE_SPECIFIC_BLANKS, false) ? 1 : 0,
+                prefs.getInt(ConfigStore.KEY_BLANK_CELL_1, 9),
+                prefs.getInt(ConfigStore.KEY_BLANK_CELL_2, 11)
         });
         return cursor;
     }

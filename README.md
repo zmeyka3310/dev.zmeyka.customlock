@@ -12,10 +12,19 @@ PIN keypad once per unlock and exposes a few keyguard visibility options.
 - **Replace blank cells with repeated digits**: when enabled, all twelve cells
   show digits and two random digits are repeated. When disabled, two randomly
   positioned cells are left empty.
+- **Force blank cells at two fixed positions**: choose two of the twelve cells
+  (numbered row-major, top-left is 1) in the settings screen. When enabled and
+  repeats are off, those two cells stay blank on every unlock while the ten
+  digits are shuffled into the remaining cells.
 - **Hide PIN extras**: hides EMERGENCY, the fingerprint icon, and the
   CANCEL/DELETE button on the PIN screen.
 - **Hide lock-screen shortcuts**: hides the up-arrow and camera shortcuts on
   the lock screen.
+- **Hide from app launcher**: disables the launcher alias. The settings screen
+  remains reachable from the LSPosed module list because it also advertises
+  `CATEGORY_INFO`; the launcher only sees the disabled `CATEGORY_LAUNCHER`
+  alias. If needed, the settings screen can also be started explicitly with
+  `adb shell am start -n dev.zmeyka.customlock/.SettingsActivity`.
 
 The PIN itself is unchanged. Every cell is still a `NumPadKey`, so clicking a
 cell appends the digit shown on it.
@@ -48,8 +57,10 @@ not hook SystemUI at the same time.
 Open the **CustomLock** app and toggle:
 
 - Replace blank cells with repeated digits
+- Force blank cells at two fixed positions (tap two cells in the 4×3 grid)
 - Hide EMERGENCY, fingerprint, and CANCEL/DELETE on the PIN screen
 - Hide arrow-up and camera shortcuts on the lock screen
+- Hide from app launcher
 
 Options are stored in device-protected storage and read by the SystemUI hook
 through a read-only ContentProvider. Changes apply on the next unlock or
