@@ -13,6 +13,7 @@ final class ConfigStore {
     static final String KEY_FORCE_SPECIFIC_BLANKS = ConfigContract.COL_FORCE_SPECIFIC_BLANKS;
     static final String KEY_BLANK_CELL_1 = ConfigContract.COL_BLANK_CELL_1;
     static final String KEY_BLANK_CELL_2 = ConfigContract.COL_BLANK_CELL_2;
+    static final String KEY_HIDE_LOCK_ICON = ConfigContract.COL_HIDE_LOCK_ICON;
     static final String KEY_HIDE_FROM_LAUNCHER = "hide_from_launcher";
 
     static SharedPreferences prefs(Context context) {

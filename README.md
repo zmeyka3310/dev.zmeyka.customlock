@@ -20,6 +20,8 @@ PIN keypad once per unlock and exposes a few keyguard visibility options.
   CANCEL/DELETE button on the PIN screen.
 - **Hide lock-screen shortcuts**: hides the up-arrow and camera shortcuts on
   the lock screen.
+- **Hide lock icon**: hides the face/lock indicator icon on both the lock
+  screen (`face_verify_keyguard_id`) and the PIN screen (`face_verify_id`).
 - **Hide from app launcher**: disables the launcher alias.
 
 The PIN itself is unchanged. Every cell is still a `NumPadKey`, so clicking a
@@ -52,6 +54,7 @@ Open the **CustomLock** app and toggle:
 - Force blank cells at two fixed positions (tap two cells in the 4×3 grid)
 - Hide EMERGENCY, fingerprint, and CANCEL/DELETE on the PIN screen
 - Hide arrow-up and camera shortcuts on the lock screen
+- Hide the lock icon on the lock screen and PIN screen
 - Hide from app launcher
 
 Options are stored in device-protected storage and read by the SystemUI hook

@@ -48,6 +48,8 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
             "com.zte.feature.keyguard.MfvKeyguardFeature";
     private static final String FINGERPRINT_FEATURE =
             "com.zte.feature.fingerprintlcd.FingerprintUnderLcdFeature";
+    private static final String FACE_DETECT_FEATURE =
+            "com.zte.feature.face.FaceDetectFeature";
 
     private static final int ROWS = 4;
     private static final int COLUMNS = 3;
@@ -64,9 +66,14 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
             "left_button",
             "camera_button"
     };
+    private static final String[] LOCK_ICON_IDS = {
+            "face_verify_keyguard_id",
+            "face_verify_id"
+    };
 
     private static final WeakHashMap<View, GridState> GRIDS = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> HIDDEN_PIN_EXTRAS = new WeakHashMap<>();
+    private static final WeakHashMap<View, Integer> HIDDEN_LOCK_ICONS = new WeakHashMap<>();
     private static WeakReference<ViewGroup> currentPinView = new WeakReference<>(null);
 
     @Override
@@ -78,6 +85,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
         hookPinView(lpparam.classLoader);
         hookBottomButtons(lpparam.classLoader);
         hookPinExtraControllers(lpparam.classLoader);
+        hookFaceDetect(lpparam.classLoader);
     }
 
     private static void hookPinView(ClassLoader classLoader) {
@@ -178,6 +186,95 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
         }
     }
 
+    private static void hookFaceDetect(ClassLoader classLoader) {
+        hookNoArgMethod(classLoader, FACE_DETECT_FEATURE,
+                "updateFaceVerifyContainerVisibility",
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        try {
+                            handleFaceDetectVisibility(param.thisObject);
+                        } catch (Throwable t) {
+                            XposedBridge.log(TAG + ": face icon hide failed: " + t);
+                        }
+                    }
+                });
+    }
+
+    private static void handleFaceDetectVisibility(Object feature) {
+        if (feature == null) {
+            return;
+        }
+        View keyguardButton = getViewField(feature, "mKeyguardFaceButton");
+        View bouncerButton = getViewField(feature, "mBouncerFaceButton");
+        View contextView = keyguardButton != null ? keyguardButton : bouncerButton;
+        if (contextView == null) {
+            return;
+        }
+        Options options = Options.get(contextView.getContext());
+        if (options.hideLockIcon) {
+            if (keyguardButton != null) {
+                setLockIconHidden(keyguardButton, true);
+            }
+            if (bouncerButton != null) {
+                setLockIconHidden(bouncerButton, true);
+            }
+        } else {
+            // The original method just set the desired visibility; do not
+            // restore the old value over it.
+            if (keyguardButton != null) {
+                HIDDEN_LOCK_ICONS.remove(keyguardButton);
+            }
+            if (bouncerButton != null) {
+                HIDDEN_LOCK_ICONS.remove(bouncerButton);
+            }
+        }
+    }
+
+    private static View getViewField(Object owner, String fieldName) {
+        try {
+            Field field = findField(owner.getClass(), fieldName);
+            if (field == null) {
+                return null;
+            }
+            Object value = field.get(owner);
+            return value instanceof View ? (View) value : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void applyLockIcons(View root, boolean hide) {
+        if (root == null) {
+            return;
+        }
+        Resources res = root.getResources();
+        for (String name : LOCK_ICON_IDS) {
+            int id = res.getIdentifier(name, "id", SYSTEMUI_PACKAGE);
+            if (id == 0) {
+                continue;
+            }
+            View view = root.findViewById(id);
+            if (view != null) {
+                setLockIconHidden(view, hide);
+            }
+        }
+    }
+
+    private static void setLockIconHidden(View view, boolean hide) {
+        if (hide) {
+            if (!HIDDEN_LOCK_ICONS.containsKey(view)) {
+                HIDDEN_LOCK_ICONS.put(view, view.getVisibility());
+            }
+            view.setVisibility(View.GONE);
+        } else {
+            Integer original = HIDDEN_LOCK_ICONS.remove(view);
+            if (original != null) {
+                view.setVisibility(original);
+            }
+        }
+    }
+
     private static void rehideCurrentPinExtras() {
         ViewGroup pinView = currentPinView.get();
         if (pinView == null || pinView.getParent() == null) {
@@ -192,6 +289,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
 
     private static void hideLockShortcuts(View bottomView) {
         Options options = Options.get(bottomView.getContext());
+        applyLockIcons(bottomView.getRootView(), options.hideLockIcon);
         if (!options.hideLockShortcuts) {
             return;
         }
@@ -213,6 +311,7 @@ public final class CustomLockModule implements IXposedHookLoadPackage {
             Options options = Options.get(pinView.getContext());
             currentPinView = new WeakReference<>(pinView);
             applyPinExtras(pinView, options.hidePinExtras);
+            applyLockIcons(pinView.getRootView(), options.hideLockIcon);
 
             GridState state = GRIDS.get(pinView);
             if (state != null && !isStateValid(state)) {

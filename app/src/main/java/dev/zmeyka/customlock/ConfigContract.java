@@ -13,6 +13,7 @@ final class ConfigContract {
     static final String COL_FORCE_SPECIFIC_BLANKS = "force_specific_blanks";
     static final String COL_BLANK_CELL_1 = "blank_cell_1";
     static final String COL_BLANK_CELL_2 = "blank_cell_2";
+    static final String COL_HIDE_LOCK_ICON = "hide_lock_icon";
 
     static final String[] COLUMNS = {
             COL_REPLACE_BLANKS_WITH_REPEATS,
@@ -20,7 +21,8 @@ final class ConfigContract {
             COL_HIDE_LOCK_SHORTCUTS,
             COL_FORCE_SPECIFIC_BLANKS,
             COL_BLANK_CELL_1,
-            COL_BLANK_CELL_2
+            COL_BLANK_CELL_2,
+            COL_HIDE_LOCK_ICON
     };
 
     private ConfigContract() {

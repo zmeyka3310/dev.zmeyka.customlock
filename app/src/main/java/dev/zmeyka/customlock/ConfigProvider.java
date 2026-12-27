@@ -30,7 +30,8 @@ public final class ConfigProvider extends ContentProvider {
                 prefs.getBoolean(ConfigStore.KEY_HIDE_LOCK_SHORTCUTS, false) ? 1 : 0,
                 prefs.getBoolean(ConfigStore.KEY_FORCE_SPECIFIC_BLANKS, false) ? 1 : 0,
                 prefs.getInt(ConfigStore.KEY_BLANK_CELL_1, 9),
-                prefs.getInt(ConfigStore.KEY_BLANK_CELL_2, 11)
+                prefs.getInt(ConfigStore.KEY_BLANK_CELL_2, 11),
+                prefs.getBoolean(ConfigStore.KEY_HIDE_LOCK_ICON, false) ? 1 : 0
         });
         return cursor;
     }

@@ -34,6 +34,7 @@ public final class SettingsActivity extends Activity {
         forceSpecificBlanksCheckBox = findViewById(R.id.force_specific_blanks);
         CheckBox hidePinCheckBox = findViewById(R.id.hide_pin_extras);
         CheckBox hideLockCheckBox = findViewById(R.id.hide_lock_shortcuts);
+        CheckBox hideLockIconCheckBox = findViewById(R.id.hide_lock_icon);
         CheckBox hideLauncherCheckBox = findViewById(R.id.hide_from_launcher);
         GridLayout blankGrid = findViewById(R.id.blank_cell_grid);
 
@@ -43,6 +44,7 @@ public final class SettingsActivity extends Activity {
                 this, ConfigStore.KEY_FORCE_SPECIFIC_BLANKS);
         boolean hidePin = ConfigStore.getBoolean(this, ConfigStore.KEY_HIDE_PIN_EXTRAS);
         boolean hideLock = ConfigStore.getBoolean(this, ConfigStore.KEY_HIDE_LOCK_SHORTCUTS);
+        boolean hideLockIcon = ConfigStore.getBoolean(this, ConfigStore.KEY_HIDE_LOCK_ICON);
         boolean hideLauncher = ConfigStore.getBoolean(
                 this, ConfigStore.KEY_HIDE_FROM_LAUNCHER);
 
@@ -85,6 +87,7 @@ public final class SettingsActivity extends Activity {
         forceSpecificBlanksCheckBox.setChecked(forceSpecificBlanks);
         hidePinCheckBox.setChecked(hidePin);
         hideLockCheckBox.setChecked(hideLock);
+        hideLockIconCheckBox.setChecked(hideLockIcon);
         hideLauncherCheckBox.setChecked(hideLauncher);
 
         replaceBlanksCheckBox.setOnCheckedChangeListener(
@@ -99,6 +102,7 @@ public final class SettingsActivity extends Activity {
         bind(forceSpecificBlanksCheckBox, ConfigStore.KEY_FORCE_SPECIFIC_BLANKS);
         bind(hidePinCheckBox, ConfigStore.KEY_HIDE_PIN_EXTRAS);
         bind(hideLockCheckBox, ConfigStore.KEY_HIDE_LOCK_SHORTCUTS);
+        bind(hideLockIconCheckBox, ConfigStore.KEY_HIDE_LOCK_ICON);
         hideLauncherCheckBox.setOnCheckedChangeListener(
                 new CompoundButton.OnCheckedChangeListener() {
                     @Override
